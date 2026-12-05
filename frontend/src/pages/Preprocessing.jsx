@@ -27,7 +27,7 @@ export default function Preprocessing() {
 
   return (
     <>
-      <PageHeader title="Data Preprocessing" description="Pemeriksaan kualitas data, stratified split, lalu One-Hot Encoding yang hanya dipelajari dari data training." />
+      <PageHeader title="Prapemrosesan Data" description="Pemeriksaan kualitas data, pembagian data stratified, lalu One-Hot Encoding yang hanya dipelajari dari data training." />
       <form onSubmit={run} className="card mb-4 flex flex-wrap items-end gap-3">
         <label>
           <span className="label">Proporsi testing (0,1–0,4)</span>
@@ -37,19 +37,19 @@ export default function Preprocessing() {
           <span className="label">Random state</span>
           <input className="input" type="number" min="0" required value={seed} onChange={(e) => setSeed(e.target.value)} />
         </label>
-        <button className="btn" disabled={busy}><Play size={16} aria-hidden /> Jalankan preprocessing</button>
+        <button className="btn" disabled={busy}><Play size={16} aria-hidden /> Jalankan prapemrosesan</button>
       </form>
       {error && <Alert type="error">{error}</Alert>}
       {busy && <Loading text="Memproses data…" />}
       {data && (
         <div className="fade-in space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat label="Missing value" value={data.total_missing} note={data.total_missing ? 'Baris terkait dibuang sebelum split' : 'Tidak ada nilai kosong'} />
+            <Stat label="Missing value" value={data.total_missing} note={data.total_missing ? 'Baris terkait dibuang sebelum pembagian' : 'Tidak ada nilai kosong'} />
             <Stat label="Baris duplikat" value={data.duplicate_rows} />
             <Stat label="Fitur sebelum → sesudah" value={`${data.raw_features} → ${data.encoded_features}`} note="One-Hot Encoding" />
-            <Stat label="Training / testing" value={`${data.train_count} / ${data.test_count}`} note="Stratified sampling" />
+            <Stat label="Data training / testing" value={`${data.train_count} / ${data.test_count}`} note="Stratified sampling" />
           </div>
-          <Card title="Distribusi kelas setelah split">
+          <Card title="Distribusi kelas setelah pembagian data">
             <div className="overflow-x-auto">
               <table className="table">
                 <thead><tr><th>Kelas</th><th>Training</th><th>Testing</th></tr></thead>

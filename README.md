@@ -54,7 +54,7 @@ npm run dev
 
 Buka http://localhost:5173. Dokumentasi API interaktif: http://localhost:8000/docs.
 
-Urutan demo: Dataset Management → Data Preprocessing → Model Training → Model Evaluation → Vehicle Prediction → Prediction History.
+Urutan demo: Dataset → Prapemrosesan Data → Pelatihan Model → Evaluasi Performa → Klasifikasi Mobil → Riwayat Klasifikasi.
 
 Dependensi frontend tercatat di `frontend/package.json`, dependensi Python di `backend/requirements.txt`.
 
@@ -65,7 +65,7 @@ Dependensi frontend tercatat di `frontend/package.json`, dependensi Python di `b
 | backend | `DATABASE_URL` | URL PostgreSQL. Kosong = SQLite lokal. |
 | backend | `CORS_ORIGINS` | Origin frontend, dipisah koma, tanpa `/` di akhir. |
 | backend | `CORS_ORIGIN_REGEX` | Opsional, untuk URL preview Vercel. |
-| backend | `ADMIN_TOKEN` | Jika diisi, upload, training, dan hapus riwayat butuh token (diisi di menu About System). |
+| backend | `ADMIN_TOKEN` | Jika diisi, upload, training, dan hapus riwayat butuh token (diisi di menu Tentang Sistem). |
 | frontend | `VITE_API_URL` | URL backend. Dibaca saat build. |
 
 ## Deployment backend (Render)

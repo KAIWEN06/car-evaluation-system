@@ -14,7 +14,7 @@ export default function PredictionHistory() {
   const fail = (e) => setMessage({ type: 'error', text: errorMessage(e) })
 
   async function clear() {
-    if (!window.confirm('Hapus SELURUH riwayat prediksi (tanpa memandang filter)? Tindakan ini tidak dapat dibatalkan.')) return
+    if (!window.confirm('Hapus SELURUH riwayat klasifikasi (tanpa memandang filter)? Tindakan ini tidak dapat dibatalkan.')) return
     try {
       const { data } = await api.delete('/history')
       setMessage({ type: 'success', text: `${data.deleted} riwayat dihapus.` })
@@ -27,8 +27,8 @@ export default function PredictionHistory() {
 
   return (
     <>
-      <PageHeader title="Prediction History" description="Riwayat prediksi yang tersimpan di database.">
-        <button className="btn btn-ghost" onClick={() => download('/history/export', 'prediction_history.csv', params).catch(fail)}><Download size={16} aria-hidden /> Export CSV</button>
+      <PageHeader title="Riwayat Klasifikasi" description="Riwayat klasifikasi yang tersimpan di database.">
+        <button className="btn btn-ghost" onClick={() => download('/history/export', 'riwayat_klasifikasi.csv', params).catch(fail)}><Download size={16} aria-hidden /> Ekspor CSV</button>
         <button className="btn btn-danger" disabled={!history.data?.total && !search && !result} onClick={clear}><Trash2 size={16} aria-hidden /> Hapus semua</button>
       </PageHeader>
       {message && <Alert type={message.type}>{message.text}</Alert>}
@@ -52,7 +52,7 @@ export default function PredictionHistory() {
           <>
             <div className="overflow-x-auto">
               <table className="table">
-                <thead><tr><th>Waktu</th>{FEATURES.map((f) => <th key={f.key}>{f.label}</th>)}<th>Hasil</th><th>Probabilitas</th></tr></thead>
+                <thead><tr><th>Waktu</th>{FEATURES.map((f) => <th key={f.key}>{f.key}</th>)}<th>Hasil</th><th>Probabilitas</th></tr></thead>
                 <tbody>
                   {history.data.items.map((item) => (
                     <tr key={item.id}>

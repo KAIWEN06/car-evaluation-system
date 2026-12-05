@@ -10,19 +10,19 @@ export default function Dashboard() {
   const model = useApi('/model/status')
   const error = dataset.error || model.error
   if (error) return <ErrorState message={error} retry={() => { dataset.reload(); model.reload() }} />
-  if (!dataset.data || !model.data) return <Loading text="Memuat dashboard…" />
+  if (!dataset.data || !model.data) return <Loading text="Memuat beranda…" />
   const d = dataset.data
   const m = model.data
   const pie = CLASSES.map((name) => ({ name, value: d.class_distribution[name] }))
   return (
     <>
-      <PageHeader title="Dashboard" description="Klasifikasi kelayakan mobil berdasarkan karakteristik kendaraan menggunakan Multilayer Perceptron." />
+      <PageHeader title="Beranda" description="Klasifikasi kelayakan mobil berdasarkan karakteristik kendaraan menggunakan Multilayer Perceptron." />
       {!m.trained && <Alert>Model belum dilatih. <Link to="/training" className="font-semibold underline">Latih model sekarang</Link>.</Alert>}
-      {m.dataset_changed && <Alert>Dataset aktif berubah sejak training terakhir. Latih ulang agar model sesuai.</Alert>}
+      {m.dataset_changed && <Alert>Dataset aktif berubah sejak pelatihan terakhir. Latih ulang agar model sesuai.</Alert>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Total instance" value={d.instances.toLocaleString('id-ID')} note={`${d.n_features} prediktor · ${d.classes.length} kelas`} icon={Database} />
-        <Stat label="Data training" value={m.trained ? m.train_count.toLocaleString('id-ID') : '–'} note={m.trained ? percent(1 - m.params.test_size) : 'Menunggu training'} icon={GraduationCap} />
-        <Stat label="Data testing" value={m.trained ? m.test_count.toLocaleString('id-ID') : '–'} note={m.trained ? percent(m.params.test_size) : 'Menunggu training'} icon={FlaskConical} />
+        <Stat label="Jumlah instance" value={d.instances.toLocaleString('id-ID')} note={`${d.n_features} prediktor, ${d.classes.length} kelas`} icon={Database} />
+        <Stat label="Data training" value={m.trained ? m.train_count.toLocaleString('id-ID') : '–'} note={m.trained ? percent(1 - m.params.test_size) : 'Menunggu pelatihan'} icon={GraduationCap} />
+        <Stat label="Data testing" value={m.trained ? m.test_count.toLocaleString('id-ID') : '–'} note={m.trained ? percent(m.params.test_size) : 'Menunggu pelatihan'} icon={FlaskConical} />
         <Stat label="Status model" value={m.trained ? 'Terlatih' : 'Belum dilatih'} note={m.trained ? dateTime(m.trained_at) : d.name} icon={BrainCircuit} />
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">

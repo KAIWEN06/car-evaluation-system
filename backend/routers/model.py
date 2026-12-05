@@ -15,11 +15,11 @@ def train(params: TrainParams | None = None, db: Session = Depends(get_db)):
     if any(not 1 <= n <= 256 for n in params.hidden_layers):
         raise HTTPException(422, "Jumlah neuron tiap hidden layer harus 1-256.")
     if not ml_service.train_lock.acquire(blocking=False):
-        raise HTTPException(409, "Training lain sedang berjalan.")
+        raise HTTPException(409, "Pelatihan lain sedang berjalan.")
     try:
         result = ml_service.train(db, params.model_dump())
     except ValueError as exc:
-        raise HTTPException(422, f"Training gagal: {exc}")
+        raise HTTPException(422, f"Pelatihan gagal: {exc}")
     finally:
         ml_service.train_lock.release()
     return {**result, "training": False}

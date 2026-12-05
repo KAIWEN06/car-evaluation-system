@@ -16,9 +16,9 @@ api.interceptors.request.use((config) => {
 
 export function errorMessage(error) {
   const detail = error.response?.data?.detail
-  if (Array.isArray(detail)) return detail.map((d) => `${d.loc?.at(-1)}: ${d.msg}`).join('; ')
+  if (Array.isArray(detail)) return `Nilai tidak valid pada: ${detail.map((d) => d.loc?.at(-1)).join(', ')}.`
   if (detail) return detail
-  if (!error.response) return `Backend tidak dapat dihubungi di ${API_URL}. Pastikan server berjalan.`
+  if (!error.response) return `Server tidak dapat dihubungi di ${API_URL}. Pastikan server berjalan.`
   return `Terjadi kesalahan (${error.response.status}).`
 }
 

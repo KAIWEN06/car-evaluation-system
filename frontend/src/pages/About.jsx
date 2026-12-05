@@ -17,7 +17,7 @@ export default function About() {
   const [token, setValue] = useState(getToken())
   return (
     <>
-      <PageHeader title="About System" description="Proyek Akhir Data Mining · Universitas Katolik De La Salle Manado · 2026" />
+      <PageHeader title="Tentang Sistem" description="Proyek Akhir Data Mining, Universitas Katolik De La Salle Manado, 2026" />
       <Alert>{DISCLAIMER}</Alert>
       {/* multiply melebur latar putih foto ke warna halaman; mask memudarkan bagian bawah badan. */}
       <ul className="isolate mx-auto my-6 grid max-w-2xl grid-cols-3 gap-2 bg-slate-100 sm:gap-6">
@@ -37,22 +37,22 @@ export default function About() {
         </Card>
         <Card title="Teknologi">
           <ul className="list-disc space-y-1 pl-5 text-sm">
-            <li>Frontend: React, Vite, Tailwind CSS, Recharts, Lucide, Axios</li>
-            <li>Backend: FastAPI, Pandas, NumPy, Scikit-learn, Joblib</li>
-            <li>Database: PostgreSQL (SQLite untuk pengembangan lokal)</li>
-            <li>Metode: One-Hot Encoding + MLPClassifier, split stratified 80:20</li>
+            <li>Antarmuka: React, Vite, Tailwind CSS, Recharts, Lucide, Axios</li>
+            <li>Server: FastAPI, Pandas, NumPy, Scikit-learn, Joblib</li>
+            <li>Basis data: PostgreSQL (SQLite untuk pengembangan lokal)</li>
+            <li>Metode: One-Hot Encoding + MLPClassifier, pembagian stratified 80:20</li>
           </ul>
         </Card>
-        <Card title="Status backend">
+        <Card title="Status server">
           <p className="text-sm break-all">API: {API_URL}</p>
-          <p className="mt-1 text-sm">{health.loading ? 'Memeriksa…' : health.error ? health.error : `Online · database ${health.data.database} · model ${health.data.model_trained ? 'terlatih' : 'belum dilatih'}`}</p>
+          <p className="mt-1 text-sm">{health.loading ? 'Memeriksa…' : health.error ? health.error : `Terhubung, basis data ${health.data.database}, model ${health.data.model_trained ? 'terlatih' : 'belum dilatih'}`}</p>
         </Card>
         <Card title="Token admin">
           <label>
-            <span className="label">{health.data?.admin_token_required ? 'Diperlukan untuk upload, training, dan hapus riwayat' : 'Server ini tidak mewajibkan token'}</span>
+            <span className="label">{health.data?.admin_token_required ? 'Diperlukan untuk unggah dataset, pelatihan model, dan hapus riwayat' : 'Server ini tidak mewajibkan token'}</span>
             <input className="input" type="password" autoComplete="off" value={token} onChange={(e) => { setValue(e.target.value); setToken(e.target.value) }} />
           </label>
-          <p className="mt-2 text-xs text-slate-500">Disimpan hanya selama tab browser ini terbuka.</p>
+          <p className="mt-2 text-xs text-slate-500">Disimpan hanya selama tab peramban ini terbuka.</p>
         </Card>
       </div>
     </>

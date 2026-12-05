@@ -81,7 +81,7 @@ export function Pagination({ page, pageSize, total, onPage }) {
   const pages = Math.max(1, Math.ceil(total / pageSize))
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
-      <span>{total.toLocaleString('id-ID')} baris · halaman {page} dari {pages}</span>
+      <span>{total.toLocaleString('id-ID')} baris, halaman {page} dari {pages}</span>
       <div className="flex gap-2">
         <button className="btn btn-ghost" disabled={page <= 1} onClick={() => onPage(page - 1)}>Sebelumnya</button>
         <button className="btn btn-ghost" disabled={page >= pages} onClick={() => onPage(page + 1)}>Berikutnya</button>

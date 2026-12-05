@@ -4,7 +4,7 @@ import { Alert, Badge, Card, ErrorState, Loading, PageHeader, Pagination } from 
 import { api, download, errorMessage, useApi } from '../lib/api'
 import { CLASSES, FEATURES } from '../lib/constants'
 
-const FILTERS = [...FEATURES, { key: 'class', label: 'Class', values: CLASSES }]
+const FILTERS = [...FEATURES, { key: 'class', label: 'Kelas', values: CLASSES }]
 
 export default function Dataset() {
   const [page, setPage] = useState(1)
@@ -42,13 +42,13 @@ export default function Dataset() {
 
   return (
     <>
-      <PageHeader title="Dataset Management" description={info.data ? `Dataset aktif: ${info.data.name} · ${info.data.instances} instance` : 'Car Evaluation Dataset'}>
+      <PageHeader title="Dataset" description={info.data ? `Dataset aktif: ${info.data.name}, ${info.data.instances} instance` : 'Car Evaluation Dataset'}>
         <input ref={fileInput} type="file" accept=".arff,.csv" className="hidden" onChange={upload} />
         <button className="btn" disabled={uploading} onClick={() => fileInput.current.click()}>
-          <Upload size={16} aria-hidden /> {uploading ? 'Mengunggah…' : 'Upload ARFF/CSV'}
+          <Upload size={16} aria-hidden /> {uploading ? 'Mengunggah…' : 'Unggah ARFF/CSV'}
         </button>
         <button className="btn btn-ghost" onClick={() => download('/dataset/download', 'car_evaluation.csv').catch((e) => setMessage({ type: 'error', text: errorMessage(e) }))}>
-          <Download size={16} aria-hidden /> Download CSV
+          <Download size={16} aria-hidden /> Unduh CSV
         </button>
       </PageHeader>
       {message && <Alert type={message.type}>{message.text}</Alert>}
@@ -61,7 +61,7 @@ export default function Dataset() {
           </label>
           {FILTERS.map((f) => (
             <label key={f.key}>
-              <span className="label">{f.label}</span>
+              <span className="label">{f.label}{f.key !== 'class' && <span className="font-normal text-slate-500"> ({f.key})</span>}</span>
               <select className="input" value={filters[f.key] || ''} onChange={(e) => { setFilters({ ...filters, [f.key]: e.target.value }); setPage(1) }}>
                 <option value="">Semua</option>
                 {f.values.map((v) => <option key={v}>{v}</option>)}
@@ -96,7 +96,7 @@ export default function Dataset() {
         <Card title="Informasi atribut" className="mt-4">
           <div className="overflow-x-auto">
             <table className="table">
-              <thead><tr><th>Atribut</th><th>Peran</th><th>Keterangan</th><th>Nilai kategori</th><th>Missing</th></tr></thead>
+              <thead><tr><th>Atribut</th><th>Peran</th><th>Keterangan</th><th>Nilai kategori</th><th>Missing value</th></tr></thead>
               <tbody>
                 {info.data.attributes.map((a) => (
                   <tr key={a.name}><td className="font-semibold">{a.name}</td><td>{a.role}</td><td>{a.description}</td><td>{a.values.join(', ')}</td><td>{a.missing}</td></tr>

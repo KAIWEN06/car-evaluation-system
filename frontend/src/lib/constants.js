@@ -1,14 +1,14 @@
 export const CLASSES = ['unacc', 'acc', 'good', 'vgood']
 export const CLASS_NAMES = { unacc: 'Unacceptable', acc: 'Acceptable', good: 'Good', vgood: 'Very Good' }
-export const CLASS_COLORS = { unacc: '#64748b', acc: '#2563eb', good: '#0891b2', vgood: '#0f1f3d' }
+export const CLASS_COLORS = { unacc: '#64748b', acc: '#2563eb', good: '#0e7490', vgood: '#0f1f3d' }
 
 export const FEATURES = [
-  { key: 'buying', label: 'Buying', hint: 'Harga pembelian', values: ['vhigh', 'high', 'med', 'low'] },
-  { key: 'maint', label: 'Maintenance', hint: 'Biaya perawatan', values: ['vhigh', 'high', 'med', 'low'] },
-  { key: 'doors', label: 'Doors', hint: 'Jumlah pintu', values: ['2', '3', '4', '5more'] },
-  { key: 'persons', label: 'Persons', hint: 'Kapasitas penumpang', values: ['2', '4', 'more'] },
-  { key: 'lug_boot', label: 'Lug Boot', hint: 'Ukuran bagasi', values: ['small', 'med', 'big'] },
-  { key: 'safety', label: 'Safety', hint: 'Tingkat keselamatan', values: ['low', 'med', 'high'] },
+  { key: 'buying', label: 'Harga pembelian', values: ['vhigh', 'high', 'med', 'low'] },
+  { key: 'maint', label: 'Biaya perawatan', values: ['vhigh', 'high', 'med', 'low'] },
+  { key: 'doors', label: 'Jumlah pintu', values: ['2', '3', '4', '5more'] },
+  { key: 'persons', label: 'Kapasitas penumpang', values: ['2', '4', 'more'] },
+  { key: 'lug_boot', label: 'Ukuran bagasi', values: ['small', 'med', 'big'] },
+  { key: 'safety', label: 'Tingkat keselamatan', values: ['low', 'med', 'high'] },
 ]
 
 export const DISCLAIMER =

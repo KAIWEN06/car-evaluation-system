@@ -27,32 +27,32 @@ export default function Predict() {
 
   return (
     <>
-      <PageHeader title="Vehicle Prediction" description="Isi enam karakteristik kendaraan untuk diklasifikasikan oleh model MLP yang tersimpan." />
+      <PageHeader title="Klasifikasi Mobil" description="Isi enam karakteristik kendaraan untuk diklasifikasikan oleh model MLP yang tersimpan." />
       <Alert>{DISCLAIMER}</Alert>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Karakteristik kendaraan">
           <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
             {FEATURES.map((f) => (
               <label key={f.key}>
-                <span className="label">{f.label} <span className="font-normal text-slate-500">· {f.hint}</span></span>
+                <span className="label">{f.label} <span className="font-normal text-slate-500">({f.key})</span></span>
                 <select className="input" required disabled={busy} value={form[f.key] || ''} onChange={(e) => { setForm({ ...form, [f.key]: e.target.value }); setResult(null) }}>
                   <option value="" disabled>Pilih…</option>
                   {f.values.map((v) => <option key={v}>{v}</option>)}
                 </select>
               </label>
             ))}
-            <button className="btn sm:col-span-2" disabled={busy}><Car size={16} aria-hidden /> Prediksi</button>
+            <button className="btn sm:col-span-2" disabled={busy}><Car size={16} aria-hidden /> Klasifikasikan</button>
           </form>
         </Card>
         <Card title="Hasil klasifikasi">
-          {busy && <Loading text="Memprediksi…" />}
+          {busy && <Loading text="Mengklasifikasikan…" />}
           {error && <Alert type="error">{error.text} {error.untrained && <Link to="/training" className="font-semibold underline">Latih model</Link>}</Alert>}
-          {!busy && !error && !result && <p className="text-sm text-slate-500">Belum ada prediksi.</p>}
+          {!busy && !error && !result && <p className="text-sm text-slate-500">Belum ada hasil klasifikasi.</p>}
           {result && (
             <div className="fade-in" aria-live="polite">
               <div className="mb-5 text-center">
-                <div className="text-4xl font-extrabold uppercase" style={{ color: CLASS_COLORS[result.result] }}>{result.result}</div>
-                <div className="mt-1 text-sm text-slate-600">{CLASS_NAMES[result.result]} · probabilitas {percent(result.confidence)}</div>
+                <div className="font-display text-5xl font-bold uppercase" style={{ color: CLASS_COLORS[result.result] }}>{result.result}</div>
+                <div className="mt-1 text-sm text-slate-600">{CLASS_NAMES[result.result]} , probabilitas {percent(result.confidence)}</div>
               </div>
               <div className="space-y-3">
                 {CLASSES.map((c) => (

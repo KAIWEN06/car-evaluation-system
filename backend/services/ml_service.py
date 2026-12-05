@@ -83,7 +83,7 @@ def analyse(m: dict) -> list[str]:
         f"F1-Score macro {m['f1_macro']:.2%} dan Cohen's Kappa {m['cohen_kappa']:.4f}. Metrik macro memberi bobot "
         "sama pada setiap kelas, penting karena distribusi kelas tidak seimbang.",
         f"F1 tertinggi pada kelas '{best['label']}' ({best['f1']:.2%}); recall terendah pada kelas "
-        f"'{worst['label']}' ({worst['recall']:.2%}, {worst['support']} data uji).",
+        f"'{worst['label']}' ({worst['recall']:.2%}, {worst['support']} data testing).",
     ]
     if errors:
         count, actual, predicted = max(errors)
@@ -91,7 +91,7 @@ def analyse(m: dict) -> list[str]:
     else:
         notes.append("Tidak ada salah klasifikasi pada data testing.")
     if not m["converged"]:
-        notes.append("Peringatan: training mencapai batas iterasi sebelum konvergen.")
+        notes.append("Peringatan: pelatihan mencapai batas iterasi sebelum konvergen.")
     notes.append("Hasil berlaku untuk pola pada Car Evaluation Dataset, bukan penilaian kelayakan teknis kendaraan.")
     return notes
 

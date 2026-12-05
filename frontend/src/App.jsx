@@ -11,14 +11,14 @@ import Preprocessing from './pages/Preprocessing'
 import Training from './pages/Training'
 
 const PAGES = [
-  ['/', 'Dashboard', LayoutDashboard, Dashboard],
-  ['/dataset', 'Dataset Management', Database, Dataset],
-  ['/preprocessing', 'Data Preprocessing', SlidersHorizontal, Preprocessing],
-  ['/training', 'Model Training', BrainCircuit, Training],
-  ['/evaluation', 'Model Evaluation', BarChart3, Evaluation],
-  ['/predict', 'Vehicle Prediction', Car, Predict],
-  ['/history', 'Prediction History', History, PredictionHistory],
-  ['/about', 'About System', Info, About],
+  ['/', 'Beranda', LayoutDashboard, Dashboard],
+  ['/dataset', 'Dataset', Database, Dataset],
+  ['/preprocessing', 'Prapemrosesan Data', SlidersHorizontal, Preprocessing],
+  ['/training', 'Pelatihan Model', BrainCircuit, Training],
+  ['/evaluation', 'Evaluasi Performa', BarChart3, Evaluation],
+  ['/predict', 'Klasifikasi Mobil', Car, Predict],
+  ['/history', 'Riwayat Klasifikasi', History, PredictionHistory],
+  ['/about', 'Tentang Sistem', Info, About],
 ]
 
 export default function App() {
@@ -28,15 +28,15 @@ export default function App() {
     <div className="min-h-screen lg:pl-64">
       <div className="flex items-center gap-3 bg-navy-900 p-3 text-white lg:hidden">
         <button onClick={() => setOpen(true)} aria-label="Buka menu" aria-expanded={open} className="p-2"><Menu /></button>
-        <span className="font-semibold">Car Evaluation MLP</span>
+        <span className="font-display text-lg font-semibold">Kelayakan Mobil MLP</span>
       </div>
       {open && <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}
       {/* invisible saat tertutup di mobile agar link tidak bisa difokus keyboard */}
       <aside className={`fixed inset-y-0 left-0 z-30 w-64 overflow-y-auto bg-navy-900 p-4 text-slate-200 transition-all lg:visible lg:translate-x-0 ${open ? 'visible translate-x-0' : 'invisible -translate-x-full'}`}>
         <div className="mb-6 flex items-start justify-between">
           <div>
-            <div className="font-bold text-white">Car Evaluation</div>
-            <div className="text-xs text-slate-400">Multilayer Perceptron · Kelompok 11</div>
+            <div className="font-display text-xl font-bold text-white">Kelayakan Mobil</div>
+            <div className="text-xs text-slate-400">Multilayer Perceptron, Kelompok 11</div>
           </div>
           <button onClick={() => setOpen(false)} aria-label="Tutup menu" className="p-1 lg:hidden"><X size={20} /></button>
         </div>

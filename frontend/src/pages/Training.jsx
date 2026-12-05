@@ -10,7 +10,7 @@ const DEFAULTS = { hidden_layers: '16', activation: 'relu', solver: 'adam', lear
 
 const NUMBERS = [
   ['learning_rate', 'Learning rate', { min: 0.00001, max: 1, step: 'any' }],
-  ['max_iter', 'Max iterations', { min: 10, max: 5000, step: 1 }],
+  ['max_iter', 'Max iteration', { min: 10, max: 5000, step: 1 }],
   ['alpha', 'Alpha (regularisasi L2)', { min: 0, max: 10, step: 'any' }],
   ['test_size', 'Proporsi testing', { min: 0.1, max: 0.4, step: 'any' }],
   ['random_state', 'Random state', { min: 0, step: 1 }],
@@ -37,7 +37,7 @@ export default function Training() {
     setMessage(null)
     try {
       const { data } = await api.post('/model/train', body)
-      setMessage({ type: 'success', text: `Training selesai dalam ${seconds(data.training_time)}.` })
+      setMessage({ type: 'success', text: `Pelatihan selesai dalam ${seconds(data.training_time)}.` })
       status.reload()
       evaluation.reload()
     } catch (e) {
@@ -51,8 +51,8 @@ export default function Training() {
   const loss = evaluation.data?.loss_curve.map((value, i) => ({ iterasi: i + 1, loss: value }))
   return (
     <>
-      <PageHeader title="Model Training" description="Atur parameter lalu latih Multilayer Perceptron melalui API Python." />
-      {message && <Alert type={message.type}>{message.text} {message.type === 'success' && <Link to="/evaluation" className="font-semibold underline">Lihat evaluasi</Link>}</Alert>}
+      <PageHeader title="Pelatihan Model" description="Atur parameter lalu latih Multilayer Perceptron melalui API Python." />
+      {message && <Alert type={message.type}>{message.text} {message.type === 'success' && <Link to="/evaluation" className="font-semibold underline">Lihat evaluasi performa</Link>}</Alert>}
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Parameter MLP" className="lg:col-span-2">
           <form onSubmit={train}>
@@ -62,7 +62,7 @@ export default function Training() {
                 <input className="input" required value={form.hidden_layers} onChange={set('hidden_layers')} placeholder="16 atau 32,16" />
               </label>
               <label>
-                <span className="label">Activation</span>
+                <span className="label">Fungsi aktivasi</span>
                 <select className="input" value={form.activation} onChange={set('activation')}>
                   {['relu', 'tanh', 'logistic', 'identity'].map((v) => <option key={v}>{v}</option>)}
                 </select>
@@ -84,7 +84,7 @@ export default function Training() {
             <div className="mt-4 flex flex-wrap gap-2">
               <button className="btn px-6" disabled={busy}>
                 {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Play size={16} aria-hidden />}
-                {busy ? 'TRAINING…' : 'TRAIN MODEL'}
+                {busy ? 'Melatih model…' : 'Latih Model'}
               </button>
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setForm(DEFAULTS)}>
                 <RotateCcw size={16} aria-hidden /> Konfigurasi awal
@@ -97,15 +97,15 @@ export default function Training() {
           {!m && status.loading && <Loading />}
           {m && (
             <>
-              <Stat label="Status training" value={busy || m.training ? 'Berjalan…' : m.trained ? 'Terlatih' : 'Belum dilatih'} note={m.trained ? dateTime(m.trained_at) : null} />
-              <Stat label="Waktu training" value={m.trained ? seconds(m.training_time) : '–'} />
+              <Stat label="Status pelatihan" value={busy || m.training ? 'Berjalan…' : m.trained ? 'Terlatih' : 'Belum dilatih'} note={m.trained ? dateTime(m.trained_at) : null} />
+              <Stat label="Waktu pelatihan" value={m.trained ? seconds(m.training_time) : '–'} />
               <Stat label="Iterasi" value={m.trained ? m.n_iter : '–'} note={m.trained ? (m.converged ? 'Konvergen' : 'Belum konvergen') : null} />
             </>
           )}
         </div>
       </div>
       {loss?.length > 0 && (
-        <Card title="Kurva loss training (model tersimpan)" className="mt-4">
+        <Card title="Kurva loss pelatihan (model tersimpan)" className="mt-4">
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={loss}>
               <CartesianGrid strokeDasharray="3 3" />

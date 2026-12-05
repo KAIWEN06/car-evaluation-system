@@ -1,13 +1,17 @@
 @import "tailwindcss";
 
 @theme {
+  /* Barlow: bentuk hurufnya terinspirasi pelat nomor dan rambu jalan California. */
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Semi Condensed", "Barlow", sans-serif;
   --color-navy-800: #172b4f;
   --color-navy-900: #0f1f3d;
 }
 
 @layer base {
   body { @apply bg-slate-100 text-slate-800 antialiased; }
-  button:not(:disabled) { cursor: pointer; }
+  h1, h2 { font-family: var(--font-display); }
+  button:not(:disabled), select:not(:disabled), a[href] { cursor: pointer; }
   :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 }
 

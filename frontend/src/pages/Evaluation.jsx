@@ -6,30 +6,30 @@ import { percent, seconds } from '../lib/constants'
 
 export default function Evaluation() {
   const { data: e, error, status, loading, reload } = useApi('/model/evaluation')
-  const header = <PageHeader title="Model Evaluation" description="Hasil pengujian model MLP pada data testing." />
-  if (status === 409) return <>{header}<Alert>{error} <Link to="/training" className="font-semibold underline">Buka Model Training</Link></Alert></>
+  const header = <PageHeader title="Evaluasi Performa" description="Hasil pengujian model MLP pada data testing." />
+  if (status === 409) return <>{header}<Alert>{error} <Link to="/training" className="font-semibold underline">Buka Pelatihan Model</Link></Alert></>
   if (error) return <>{header}<ErrorState message={error} retry={reload} /></>
   if (loading || !e) return <>{header}<Loading /></>
   const max = Math.max(...e.confusion_matrix.flat(), 1)
   return (
     <>
       {header}
-      {e.dataset_changed && <Alert>Dataset aktif berubah sejak training. Hasil di bawah milik dataset {e.dataset_name}.</Alert>}
+      {e.dataset_changed && <Alert>Dataset aktif berubah sejak pelatihan. Hasil di bawah milik dataset {e.dataset_name}.</Alert>}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Accuracy" value={percent(e.accuracy)} />
         <Stat label="Precision (macro)" value={percent(e.precision_macro)} />
         <Stat label="Recall (macro)" value={percent(e.recall_macro)} />
         <Stat label="F1-Score (macro)" value={percent(e.f1_macro)} />
         <Stat label="Cohen's Kappa" value={e.cohen_kappa.toFixed(4)} />
-        <Stat label="Training time" value={seconds(e.training_time)} />
-        <Stat label="Prediction time" value={seconds(e.prediction_time)} note={`${e.test_count} data uji`} />
-        <Stat label="Training / testing" value={`${e.train_count} / ${e.test_count}`} note={`Hidden ${e.params.hidden_layers.join(', ')} · ${e.params.activation} · ${e.params.solver}`} />
+        <Stat label="Waktu pelatihan" value={seconds(e.training_time)} />
+        <Stat label="Waktu prediksi" value={seconds(e.prediction_time)} note={`${e.test_count} data testing`} />
+        <Stat label="Data training / testing" value={`${e.train_count} / ${e.test_count}`} note={`Hidden ${e.params.hidden_layers.join(', ')}, ${e.params.activation}, ${e.params.solver}`} />
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card title="Confusion matrix">
           <div className="overflow-x-auto">
             <table className="w-full text-center text-sm tabular-nums">
-              <caption className="mb-2 text-xs text-slate-500">Baris: kelas aktual · Kolom: kelas prediksi</caption>
+              <caption className="mb-2 text-xs text-slate-500">Baris: kelas aktual. Kolom: kelas prediksi.</caption>
               <thead><tr><td />{e.labels.map((l) => <th key={l} scope="col" className="p-2">{l}</th>)}</tr></thead>
               <tbody>
                 {e.confusion_matrix.map((row, i) => (
@@ -60,15 +60,15 @@ export default function Evaluation() {
           </ResponsiveContainer>
         </Card>
       </div>
-      <Card title="Classification report" className="mt-4">
+      <Card title="Laporan klasifikasi" className="mt-4">
         <div className="overflow-x-auto">
           <table className="table">
-            <thead><tr><th>Kelas</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr></thead>
+            <thead><tr><th>Kelas</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Jumlah data</th></tr></thead>
             <tbody>
               {e.classification_report.map((r) => (
                 <tr key={r.label}><td className="font-semibold">{r.label}</td><td>{percent(r.precision)}</td><td>{percent(r.recall)}</td><td>{percent(r.f1)}</td><td>{r.support}</td></tr>
               ))}
-              <tr className="font-semibold"><td>macro avg</td><td>{percent(e.precision_macro)}</td><td>{percent(e.recall_macro)}</td><td>{percent(e.f1_macro)}</td><td>{e.test_count}</td></tr>
+              <tr className="font-semibold"><td>Rata-rata macro</td><td>{percent(e.precision_macro)}</td><td>{percent(e.recall_macro)}</td><td>{percent(e.f1_macro)}</td><td>{e.test_count}</td></tr>
             </tbody>
           </table>
         </div>
