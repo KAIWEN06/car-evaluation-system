@@ -1,0 +1,44 @@
+import { BrainCircuit, Database, FlaskConical, GraduationCap } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { Alert, Card, ClassChart, ErrorState, Loading, PageHeader, Stat } from '../components/ui'
+import { useApi } from '../lib/api'
+import { CLASSES, CLASS_COLORS, dateTime, percent } from '../lib/constants'
+
+export default function Dashboard() {
+  const dataset = useApi('/dataset')
+  const model = useApi('/model/status')
+  const error = dataset.error || model.error
+  if (error) return <ErrorState message={error} retry={() => { dataset.reload(); model.reload() }} />
+  if (!dataset.data || !model.data) return <Loading text="Memuat dashboard… (server gratis bisa butuh ±1 menit untuk bangun)" />
+  const d = dataset.data
+  const m = model.data
+  const pie = CLASSES.map((name) => ({ name, value: d.class_distribution[name] }))
+  return (
+    <>
+      <PageHeader title="Dashboard" description="Klasifikasi kelayakan mobil berdasarkan karakteristik kendaraan menggunakan Multilayer Perceptron." />
+      {!m.trained && <Alert>Model belum dilatih. <Link to="/training" className="font-semibold underline">Latih model sekarang</Link>.</Alert>}
+      {m.dataset_changed && <Alert>Dataset aktif berubah sejak training terakhir. Latih ulang agar model sesuai.</Alert>}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat label="Total instance" value={d.instances.toLocaleString('id-ID')} note={`${d.n_features} prediktor · ${d.classes.length} kelas`} icon={Database} />
+        <Stat label="Data training" value={m.trained ? m.train_count.toLocaleString('id-ID') : '–'} note={m.trained ? percent(1 - m.params.test_size) : 'Menunggu training'} icon={GraduationCap} />
+        <Stat label="Data testing" value={m.trained ? m.test_count.toLocaleString('id-ID') : '–'} note={m.trained ? percent(m.params.test_size) : 'Menunggu training'} icon={FlaskConical} />
+        <Stat label="Status model" value={m.trained ? 'Terlatih' : 'Belum dilatih'} note={m.trained ? dateTime(m.trained_at) : d.name} icon={BrainCircuit} />
+      </div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Card title="Distribusi kelas"><ClassChart distribution={d.class_distribution} /></Card>
+        <Card title="Proporsi kelas">
+          <ResponsiveContainer width="100%" height={260}>
+            <PieChart>
+              <Pie data={pie} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90}>
+                {pie.map((p) => <Cell key={p.name} fill={CLASS_COLORS[p.name]} />)}
+              </Pie>
+              <Tooltip formatter={(v) => `${v} (${percent(v / d.instances)})`} />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </Card>
+      </div>
+    </>
+  )
+}
