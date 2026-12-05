@@ -66,8 +66,7 @@ export default function About() {
           <label>
             <span className="label">{health.data?.admin_token_required ? 'Diperlukan untuk unggah dataset, pelatihan model, dan hapus riwayat' : 'Server ini tidak mewajibkan token'}</span>
             <input className="input" type="password" autoComplete="off" value={token} onChange={(e) => { setValue(e.target.value); setToken(e.target.value) }} />
-          </label>
-          <p className="mt-2 text-xs text-slate-500">Disimpan hanya selama tab peramban ini terbuka.</p>
+          </label>  
         </Card>
       </div>
     </>
