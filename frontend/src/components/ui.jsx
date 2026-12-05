@@ -1,6 +1,5 @@
-import { AlertCircle, CheckCircle2, Info, Loader2 } from 'lucide-react'
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { CLASSES, CLASS_COLORS } from '../lib/constants'
+import { AlertCircle, CheckCircle2, Info } from 'lucide-react'
+import { CLASS_COLORS } from '../lib/constants'
 
 export function PageHeader({ title, description, children }) {
   return (
@@ -52,10 +51,52 @@ export function Alert({ type = 'info', children }) {
   )
 }
 
-export function Loading({ text = 'Memuat data…' }) {
+export function Skeleton({ className = '' }) {
+  return <div aria-hidden className={`rounded-md bg-slate-200 motion-safe:animate-pulse ${className}`} />
+}
+
+/** Pembungkus skeleton: teksnya hanya dibacakan pembaca layar. */
+export function Loading({ text = 'Memuat data…', className = '', children }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-2 p-8 text-sm text-slate-600">
-      <Loader2 size={18} className="animate-spin" aria-hidden /> {text}
+    <div role="status" className={className}>
+      <span className="sr-only">{text}</span>
+      {children}
+    </div>
+  )
+}
+
+export function StatSkeletons({ count = 4, className = 'grid gap-4 sm:grid-cols-2 xl:grid-cols-4' }) {
+  return (
+    <div className={className}>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="card">
+          <Skeleton className="h-5 w-1/2" />
+          <Skeleton className="mt-2 h-8 w-2/3" />
+          <Skeleton className="mt-2 h-3 w-1/3" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function CardSkeletons({ count = 2, className = 'mt-4 grid gap-4 lg:grid-cols-2' }) {
+  return (
+    <div className={className}>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="card">
+          <Skeleton className="mb-4 h-6 w-40" />
+          <Skeleton className="h-[260px]" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function TableSkeleton({ rows = 10 }) {
+  return (
+    <div className="space-y-2">
+      <Skeleton className="h-9" />
+      {Array.from({ length: rows }, (_, i) => <Skeleton key={i} className="h-7 opacity-70" />)}
     </div>
   )
 }
@@ -87,22 +128,5 @@ export function Pagination({ page, pageSize, total, onPage }) {
         <button className="btn btn-ghost" disabled={page >= pages} onClick={() => onPage(page + 1)}>Berikutnya</button>
       </div>
     </div>
-  )
-}
-
-export function ClassChart({ distribution, height = 260 }) {
-  const data = CLASSES.map((name) => ({ name, jumlah: distribution[name] || 0 }))
-  return (
-    <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={data} margin={{ left: -10 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} />
-        <XAxis dataKey="name" />
-        <YAxis allowDecimals={false} />
-        <Tooltip />
-        <Bar dataKey="jumlah" radius={[4, 4, 0, 0]}>
-          {data.map((d) => <Cell key={d.name} fill={CLASS_COLORS[d.name]} />)}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
   )
 }

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Alert, Card, ErrorState, Loading, PageHeader, Stat } from '../components/ui'
+import { Alert, Card, ErrorState, Loading, PageHeader, Stat, CardSkeletons, StatSkeletons } from '../components/ui'
 import { useApi } from '../lib/api'
 import { percent, seconds } from '../lib/constants'
 
@@ -9,7 +9,7 @@ export default function Evaluation() {
   const header = <PageHeader title="Evaluasi Performa" description="Hasil pengujian model MLP pada data testing." />
   if (status === 409) return <>{header}<Alert>{error} <Link to="/training" className="font-semibold underline">Buka Pelatihan Model</Link></Alert></>
   if (error) return <>{header}<ErrorState message={error} retry={reload} /></>
-  if (loading || !e) return <>{header}<Loading /></>
+  if (loading || !e) return <>{header}<Loading text="Memuat evaluasi…"><StatSkeletons count={8} className="grid grid-cols-2 gap-4 lg:grid-cols-4" /><CardSkeletons /></Loading></>
   const max = Math.max(...e.confusion_matrix.flat(), 1)
   return (
     <>

@@ -1,14 +1,16 @@
 import { BarChart3, BrainCircuit, Car, Database, History, Info, LayoutDashboard, Menu, SlidersHorizontal, X } from 'lucide-react'
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import About from './pages/About'
-import Dashboard from './pages/Dashboard'
-import Dataset from './pages/Dataset'
-import Evaluation from './pages/Evaluation'
-import PredictionHistory from './pages/History'
-import Predict from './pages/Predict'
-import Preprocessing from './pages/Preprocessing'
-import Training from './pages/Training'
+import { Loading, Skeleton } from './components/ui'
+
+const About = lazy(() => import('./pages/About'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Dataset = lazy(() => import('./pages/Dataset'))
+const Evaluation = lazy(() => import('./pages/Evaluation'))
+const PredictionHistory = lazy(() => import('./pages/History'))
+const Predict = lazy(() => import('./pages/Predict'))
+const Preprocessing = lazy(() => import('./pages/Preprocessing'))
+const Training = lazy(() => import('./pages/Training'))
 
 const PAGES = [
   ['/', 'Beranda', LayoutDashboard, Dashboard],
@@ -50,10 +52,12 @@ export default function App() {
         </nav>
       </aside>
       <main key={pathname} className="fade-in mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
-        <Routes>
-          {PAGES.map(([path, , , Page]) => <Route key={path} path={path} element={<Page />} />)}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<Loading text="Memuat halaman…"><Skeleton className="h-8 w-56" /><Skeleton className="mt-2 mb-6 h-4 w-80 max-w-full" /><Skeleton className="h-64" /></Loading>}>
+          <Routes>
+            {PAGES.map(([path, , , Page]) => <Route key={path} path={path} element={<Page />} />)}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
     </div>
   )

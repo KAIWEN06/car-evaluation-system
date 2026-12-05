@@ -1,7 +1,8 @@
 import { BrainCircuit, Database, FlaskConical, GraduationCap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
-import { Alert, Card, ClassChart, ErrorState, Loading, PageHeader, Stat } from '../components/ui'
+import ClassChart from '../components/ClassChart'
+import { Alert, Card, ErrorState, Loading, PageHeader, Stat, CardSkeletons, StatSkeletons } from '../components/ui'
 import { useApi } from '../lib/api'
 import { CLASSES, CLASS_COLORS, dateTime, percent } from '../lib/constants'
 
@@ -10,13 +11,14 @@ export default function Dashboard() {
   const model = useApi('/model/status')
   const error = dataset.error || model.error
   if (error) return <ErrorState message={error} retry={() => { dataset.reload(); model.reload() }} />
-  if (!dataset.data || !model.data) return <Loading text="Memuat beranda…" />
+  const header = <PageHeader title="Beranda" description="Klasifikasi kelayakan mobil berdasarkan karakteristik kendaraan menggunakan Multilayer Perceptron." />
+  if (!dataset.data || !model.data) return <>{header}<Loading text="Memuat beranda…"><StatSkeletons /><CardSkeletons /></Loading></>
   const d = dataset.data
   const m = model.data
   const pie = CLASSES.map((name) => ({ name, value: d.class_distribution[name] }))
   return (
     <>
-      <PageHeader title="Beranda" description="Klasifikasi kelayakan mobil berdasarkan karakteristik kendaraan menggunakan Multilayer Perceptron." />
+      {header}
       {!m.trained && <Alert>Model belum dilatih. <Link to="/training" className="font-semibold underline">Latih model sekarang</Link>.</Alert>}
       {m.dataset_changed && <Alert>Dataset aktif berubah sejak pelatihan terakhir. Latih ulang agar model sesuai.</Alert>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

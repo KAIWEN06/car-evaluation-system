@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ano from '../assets/ano.png'
 import kevin from '../assets/kevin.png'
 import moti from '../assets/moti.png'
-import { Alert, Card, PageHeader } from '../components/ui'
+import { Alert, Card, Loading, PageHeader, Skeleton } from '../components/ui'
 import { API_URL, getToken, setToken, useApi } from '../lib/api'
 import { DISCLAIMER } from '../lib/constants'
 
@@ -15,6 +15,17 @@ const TEAM = [
 export default function About() {
   const health = useApi('/health')
   const [token, setValue] = useState(getToken())
+  const [photosReady, setPhotosReady] = useState(false)
+  // Tunggu ketiga foto selesai di-decode agar muncul serentak.
+  useEffect(() => {
+    let active = true
+    Promise.allSettled(TEAM.map(({ photo }) => {
+      const image = new Image()
+      image.src = photo
+      return image.decode()
+    })).then(() => active && setPhotosReady(true))
+    return () => { active = false }
+  }, [])
   return (
     <>
       <PageHeader title="Tentang Sistem" description="Proyek Akhir Data Mining, Universitas Katolik De La Salle Manado, 2026" />
@@ -23,7 +34,9 @@ export default function About() {
       <ul className="isolate mx-auto my-6 grid max-w-2xl grid-cols-3 gap-2 bg-slate-100 sm:gap-6">
         {TEAM.map(({ name, nim, photo }) => (
           <li key={nim} className="text-center">
-            <img src={photo} alt={name} className="aspect-[3/4] w-full object-cover object-top mix-blend-multiply brightness-[1.02] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]" />
+            {photosReady
+              ? <img src={photo} alt={name} className="fade-in aspect-[3/4] w-full object-cover object-top mix-blend-multiply brightness-[1.02] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]" />
+              : <Skeleton className="aspect-[3/4] w-full" />}
             <p className="text-sm font-semibold text-navy-900">{name}</p>
             <p className="text-xs tabular-nums text-slate-600">{nim}</p>
           </li>
@@ -45,7 +58,9 @@ export default function About() {
         </Card>
         <Card title="Status server">
           <p className="text-sm break-all">API: {API_URL}</p>
-          <p className="mt-1 text-sm">{health.loading ? 'Memeriksa…' : health.error ? health.error : `Terhubung, basis data ${health.data.database}, model ${health.data.model_trained ? 'terlatih' : 'belum dilatih'}`}</p>
+          {health.loading
+            ? <Loading text="Memeriksa server…"><Skeleton className="mt-2 h-4 w-3/4" /></Loading>
+            : <p className="mt-1 text-sm">{health.error || `Terhubung, basis data ${health.data.database}, model ${health.data.model_trained ? 'terlatih' : 'belum dilatih'}`}</p>}
         </Card>
         <Card title="Token admin">
           <label>

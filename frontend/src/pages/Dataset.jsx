@@ -1,6 +1,6 @@
 import { Download, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { Alert, Badge, Card, ErrorState, Loading, PageHeader, Pagination } from '../components/ui'
+import { Alert, Badge, Card, ErrorState, Loading, PageHeader, Pagination, TableSkeleton } from '../components/ui'
 import { api, download, errorMessage, useApi } from '../lib/api'
 import { CLASSES, FEATURES } from '../lib/constants'
 
@@ -70,7 +70,7 @@ export default function Dataset() {
           ))}
         </div>
         {preview.error && <ErrorState message={preview.error} retry={preview.reload} />}
-        {!preview.data && preview.loading && <Loading />}
+        {!preview.data && preview.loading && <Loading><TableSkeleton rows={15} /></Loading>}
         {preview.data && (
           <>
             <div className="overflow-x-auto">
@@ -92,6 +92,9 @@ export default function Dataset() {
         )}
       </Card>
 
+      {!info.data && info.loading && (
+        <Card title="Informasi atribut" className="mt-4"><Loading><TableSkeleton rows={7} /></Loading></Card>
+      )}
       {info.data && (
         <Card title="Informasi atribut" className="mt-4">
           <div className="overflow-x-auto">

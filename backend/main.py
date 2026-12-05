@@ -10,6 +10,7 @@ from db import Base, engine, get_db
 from routers import dataset, model, predict
 from schemas.schemas import HealthOut
 from services import ml_service
+from utils.guard import Guard
 
 
 @asynccontextmanager
@@ -18,7 +19,11 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Car Evaluation MLP API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Car Evaluation MLP API", version="1.0.0", lifespan=lifespan,
+              # Dokumentasi interaktif hanya untuk lokal.
+              **({"docs_url": None, "redoc_url": None, "openapi_url": None} if config.HOSTED else {}))
+# Ditambahkan sebelum CORS agar respons 429/413 tetap membawa header CORS.
+app.add_middleware(Guard)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=config.CORS_ORIGINS,

@@ -2,7 +2,7 @@ import { Loader2, Play, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Alert, Card, ErrorState, Loading, PageHeader, Stat } from '../components/ui'
+import { Alert, Card, ErrorState, Loading, PageHeader, Stat, StatSkeletons } from '../components/ui'
 import { api, errorMessage, useApi } from '../lib/api'
 import { dateTime, seconds } from '../lib/constants'
 
@@ -94,7 +94,7 @@ export default function Training() {
         </Card>
         <div className="space-y-4">
           {status.error && <ErrorState message={status.error} retry={status.reload} />}
-          {!m && status.loading && <Loading />}
+          {!m && status.loading && <Loading><StatSkeletons count={3} className="space-y-4" /></Loading>}
           {m && (
             <>
               <Stat label="Status pelatihan" value={busy || m.training ? 'Berjalan…' : m.trained ? 'Terlatih' : 'Belum dilatih'} note={m.trained ? dateTime(m.trained_at) : null} />

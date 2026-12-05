@@ -18,12 +18,13 @@ def predict(features: CarFeatures, db: Session = Depends(get_db)):
     record = PredictionRecord(**values, result=result, confidence=probabilities[result], model_id=model_id)
     db.add(record)
     db.commit()
+    history_service.trim(db, record.id)
     return {**history_service.serialize(record), "probabilities": probabilities}
 
 
 @router.get("/history", response_model=HistoryOut)
 def history(search: str | None = Query(None, max_length=100), result: ClassLabel | None = None,
-            page: int = Query(1, ge=1), page_size: int = Query(10, ge=1, le=100),
+            page: int = Query(1, ge=1, le=100_000), page_size: int = Query(10, ge=1, le=100),
             db: Session = Depends(get_db)):
     return history_service.listing(db, search, result, page, page_size)
 

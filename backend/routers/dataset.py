@@ -18,7 +18,7 @@ def dataset_info(db: Session = Depends(get_db)):
 
 
 @router.get("/dataset/preview", response_model=DatasetPreview)
-def preview(page: int = Query(1, ge=1), page_size: int = Query(15, ge=1, le=100),
+def preview(page: int = Query(1, ge=1, le=100_000), page_size: int = Query(15, ge=1, le=100),
             search: str | None = Query(None, max_length=100),
             buying: str | None = None, maint: str | None = None, doors: str | None = None,
             persons: str | None = None, lug_boot: str | None = None, safety: str | None = None,

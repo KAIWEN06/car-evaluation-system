@@ -5,6 +5,7 @@ from datetime import timezone
 from sqlalchemy import String, cast, delete, func, or_, select
 from sqlalchemy.orm import Session
 
+import config
 from models.tables import PredictionRecord
 from utils.parsing import FEATURES
 
@@ -50,3 +51,9 @@ def clear(db: Session) -> int:
     deleted = db.execute(delete(PredictionRecord)).rowcount
     db.commit()
     return deleted
+
+
+def trim(db: Session, newest_id: int) -> None:
+    """Buang riwayat lama agar permintaan berulang tidak memenuhi database."""
+    db.execute(delete(PredictionRecord).where(PredictionRecord.id <= newest_id - config.MAX_HISTORY))
+    db.commit()

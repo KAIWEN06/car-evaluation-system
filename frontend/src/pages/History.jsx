@@ -1,6 +1,6 @@
 import { Download, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { Alert, Badge, Card, ErrorState, Loading, PageHeader, Pagination } from '../components/ui'
+import { Alert, Badge, Card, ErrorState, Loading, TableSkeleton, PageHeader, Pagination } from '../components/ui'
 import { api, download, errorMessage, useApi } from '../lib/api'
 import { CLASSES, FEATURES, dateTime, percent } from '../lib/constants'
 
@@ -47,7 +47,7 @@ export default function PredictionHistory() {
           </label>
         </div>
         {history.error && <ErrorState message={history.error} retry={history.reload} />}
-        {!history.data && history.loading && <Loading />}
+        {!history.data && history.loading && <Loading><TableSkeleton /></Loading>}
         {history.data && (
           <>
             <div className="overflow-x-auto">

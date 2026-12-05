@@ -1,6 +1,6 @@
 import { Play } from 'lucide-react'
 import { useState } from 'react'
-import { Alert, Card, Loading, PageHeader, Stat } from '../components/ui'
+import { Alert, Card, Loading, PageHeader, Stat, CardSkeletons, StatSkeletons } from '../components/ui'
 import { api, errorMessage } from '../lib/api'
 import { CLASSES } from '../lib/constants'
 
@@ -40,8 +40,8 @@ export default function Preprocessing() {
         <button className="btn" disabled={busy}><Play size={16} aria-hidden /> Jalankan prapemrosesan</button>
       </form>
       {error && <Alert type="error">{error}</Alert>}
-      {busy && <Loading text="Memproses data…" />}
-      {data && (
+      {busy && <Loading text="Memproses data…"><StatSkeletons /><CardSkeletons className="mt-4 space-y-4" /></Loading>}
+      {!busy && data && (
         <div className="fade-in space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Stat label="Missing value" value={data.total_missing} note={data.total_missing ? 'Baris terkait dibuang sebelum pembagian' : 'Tidak ada nilai kosong'} />
