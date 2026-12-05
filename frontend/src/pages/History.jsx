@@ -36,7 +36,7 @@ export default function PredictionHistory() {
         <div className="mb-4 grid gap-3 sm:grid-cols-2">
           <label>
             <span className="label">Cari</span>
-            <input className="input" placeholder="atribut, hasil, atau tanggal (UTC)" maxLength={100} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
+            <input className="input" placeholder="atribut, hasil, atau tanggal" maxLength={100} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
           </label>
           <label>
             <span className="label">Hasil klasifikasi</span>
