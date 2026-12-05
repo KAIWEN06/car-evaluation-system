@@ -1,7 +1,16 @@
 import { useState } from 'react'
+import ano from '../assets/ano.png'
+import kevin from '../assets/kevin.png'
+import moti from '../assets/moti.png'
 import { Alert, Card, PageHeader } from '../components/ui'
 import { API_URL, getToken, setToken, useApi } from '../lib/api'
 import { DISCLAIMER } from '../lib/constants'
+
+const TEAM = [
+  { name: 'Kevin Sondakh', nim: '24013023', photo: kevin },
+  { name: 'Andriano Darinding', nim: '24013011', photo: ano },
+  { name: 'Timothy Mumek', nim: '24013017', photo: moti },
+]
 
 export default function About() {
   const health = useApi('/health')
@@ -10,15 +19,20 @@ export default function About() {
     <>
       <PageHeader title="About System" description="Proyek Akhir Data Mining · Universitas Katolik De La Salle Manado · 2026" />
       <Alert>{DISCLAIMER}</Alert>
+      {/* multiply melebur latar putih foto ke warna halaman; mask memudarkan bagian bawah badan. */}
+      <ul className="isolate mx-auto my-6 grid max-w-2xl grid-cols-3 gap-2 bg-slate-100 sm:gap-6">
+        {TEAM.map(({ name, nim, photo }) => (
+          <li key={nim} className="text-center">
+            <img src={photo} alt={name} className="aspect-[3/4] w-full object-cover object-top mix-blend-multiply brightness-[1.02] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]" />
+            <p className="text-sm font-semibold text-navy-900">{name}</p>
+            <p className="text-xs tabular-nums text-slate-600">{nim}</p>
+          </li>
+        ))}
+      </ul>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Penelitian">
           <p className="text-sm font-semibold">Klasifikasi Kelayakan Mobil Berdasarkan Karakteristik Kendaraan Menggunakan Multilayer Perceptron</p>
           <p className="mt-3 text-sm">Kelompok 11</p>
-          <ul className="mt-1 list-disc pl-5 text-sm">
-            <li>Kevin Sondakh (24013023)</li>
-            <li>Andriano Darinding (24013011)</li>
-            <li>Timothy Mumek (24013017)</li>
-          </ul>
           <p className="mt-3 text-sm">Dataset: <a className="text-blue-700 underline" href="https://archive.ics.uci.edu/dataset/19/car+evaluation" target="_blank" rel="noreferrer">UCI Car Evaluation</a> (M. Bohanec, 1997).</p>
         </Card>
         <Card title="Teknologi">
