@@ -10,7 +10,7 @@ export default function Dashboard() {
   const model = useApi('/model/status')
   const error = dataset.error || model.error
   if (error) return <ErrorState message={error} retry={() => { dataset.reload(); model.reload() }} />
-  if (!dataset.data || !model.data) return <Loading text="Memuat dashboard… (server gratis bisa butuh ±1 menit untuk bangun)" />
+  if (!dataset.data || !model.data) return <Loading text="Memuat dashboard…" />
   const d = dataset.data
   const m = model.data
   const pie = CLASSES.map((name) => ({ name, value: d.class_distribution[name] }))
