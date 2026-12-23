@@ -1,6 +1,16 @@
+/**
+ * Komponen UI bersama (dipakai semua halaman). Tanpa logika ML.
+ *
+ * PETA BLOK (cari nama komponen dengan Ctrl+F):
+ *  [A] Tata letak ... PageHeader (judul halaman), Card (kotak berjudul)
+ *  [B] Data ......... Stat (kartu angka), Badge (label kelas berwarna), Pagination
+ *  [C] Pesan ........ Alert (info/sukses/error), ErrorState (error + tombol coba lagi)
+ *  [D] Loading ...... Skeleton, Loading, StatSkeletons, CardSkeletons, TableSkeleton
+ */
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react'
 import { CLASS_COLORS } from '../lib/constants'
 
+// ============================ [A] TATA LETAK ============================
 export function PageHeader({ title, description, children }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -22,6 +32,7 @@ export function Card({ title, children, className = '' }) {
   )
 }
 
+// ================================ [B] DATA ==============================
 export function Stat({ label, value, note, icon: Icon }) {
   return (
     <div className="card">
@@ -35,6 +46,7 @@ export function Stat({ label, value, note, icon: Icon }) {
   )
 }
 
+// =============================== [C] PESAN ==============================
 const STYLES = {
   error: ['border-red-200 bg-red-50 text-red-800', AlertCircle],
   success: ['border-emerald-200 bg-emerald-50 text-emerald-800', CheckCircle2],
@@ -51,6 +63,7 @@ export function Alert({ type = 'info', children }) {
   )
 }
 
+// ============================== [D] LOADING =============================
 export function Skeleton({ className = '' }) {
   return <div aria-hidden className={`rounded-md bg-slate-200 motion-safe:animate-pulse ${className}`} />
 }
@@ -101,6 +114,7 @@ export function TableSkeleton({ rows = 10 }) {
   )
 }
 
+// (Pesan, lanjutan)
 export function ErrorState({ message, retry }) {
   return (
     <Alert type="error">
@@ -110,6 +124,7 @@ export function ErrorState({ message, retry }) {
   )
 }
 
+// (Data, lanjutan)
 export function Badge({ value }) {
   return (
     <span className="inline-block rounded-md px-2 py-0.5 text-xs font-bold text-white uppercase" style={{ background: CLASS_COLORS[value] }}>

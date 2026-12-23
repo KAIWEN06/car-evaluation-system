@@ -1,3 +1,14 @@
+/**
+ * Halaman Klasifikasi Mobil (/predict). Tidak ada perhitungan di sini:
+ * form 6 fitur -> POST /predict -> backend/routers/predict.py (predict)
+ * -> backend/services/ml_service.py (predict: One-Hot + MLP predict_proba).
+ *
+ * PETA BLOK:
+ *  [A] submit() ............ kirim fitur ke backend, simpan hasil/error
+ *  [B] Form karakteristik .. 6 dropdown (FEATURES di lib/constants.js)
+ *  [C] Hasil klasifikasi ... kelas hasil + probabilitas
+ *  [D] Bar probabilitas .... probabilitas tiap kelas (CLASSES)
+ */
 import { Car } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -11,6 +22,7 @@ export default function Predict() {
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
 
+  // [A] Kirim fitur ke backend
   async function submit(event) {
     event.preventDefault()
     setBusy(true)
@@ -30,6 +42,7 @@ export default function Predict() {
       <PageHeader title="Klasifikasi Mobil" description="Isi enam karakteristik kendaraan untuk diklasifikasikan oleh model MLP yang tersimpan." />
       <Alert>{DISCLAIMER}</Alert>
       <div className="grid gap-4 lg:grid-cols-2">
+        {/* [B] Form karakteristik kendaraan */}
         <Card title="Karakteristik kendaraan">
           <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
             {FEATURES.map((f) => (
@@ -44,6 +57,7 @@ export default function Predict() {
             <button className="btn sm:col-span-2" disabled={busy}><Car size={16} aria-hidden /> Klasifikasikan</button>
           </form>
         </Card>
+        {/* [C] Hasil klasifikasi */}
         <Card title="Hasil klasifikasi">
           {busy && <Loading text="Mengklasifikasikan…" />}
           {error && <Alert type="error">{error.text} {error.untrained && <Link to="/training" className="font-semibold underline">Latih model</Link>}</Alert>}
@@ -54,6 +68,7 @@ export default function Predict() {
                 <div className="font-display text-5xl font-bold uppercase" style={{ color: CLASS_COLORS[result.result] }}>{result.result}</div>
                 <div className="mt-1 text-sm text-slate-600">{CLASS_NAMES[result.result]} , probabilitas {percent(result.confidence)}</div>
               </div>
+              {/* [D] Probabilitas per kelas */}
               <div className="space-y-3">
                 {CLASSES.map((c) => (
                   <div key={c}>

@@ -1,3 +1,13 @@
+/**
+ * Halaman Riwayat Klasifikasi (/history). Data dari GET /history
+ * (backend/services/history_service.py -> listing, export_csv, clear).
+ *
+ * PETA BLOK:
+ *  [A] clear() ............. hapus seluruh riwayat
+ *  [B] Header & tombol ..... ekspor CSV, hapus semua
+ *  [C] Cari & filter ....... pencarian + filter hasil
+ *  [D] Tabel riwayat ....... 10 baris/halaman + paginasi
+ */
 import { Download, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Alert, Badge, Card, ErrorState, Loading, TableSkeleton, PageHeader, Pagination } from '../components/ui'
@@ -13,6 +23,7 @@ export default function PredictionHistory() {
   const history = useApi('/history', { ...params, page, page_size: 10 })
   const fail = (e) => setMessage({ type: 'error', text: errorMessage(e) })
 
+  // [A] Hapus seluruh riwayat
   async function clear() {
     if (!window.confirm('Hapus SELURUH riwayat klasifikasi (tanpa memandang filter)? Tindakan ini tidak dapat dibatalkan.')) return
     try {
@@ -27,12 +38,14 @@ export default function PredictionHistory() {
 
   return (
     <>
+      {/* [B] Header & tombol */}
       <PageHeader title="Riwayat Klasifikasi" description="Riwayat klasifikasi yang tersimpan di database.">
         <button className="btn btn-ghost" onClick={() => download('/history/export', 'riwayat_klasifikasi.csv', params).catch(fail)}><Download size={16} aria-hidden /> Ekspor CSV</button>
         <button className="btn btn-danger" disabled={!history.data?.total && !search && !result} onClick={clear}><Trash2 size={16} aria-hidden /> Hapus semua</button>
       </PageHeader>
       {message && <Alert type={message.type}>{message.text}</Alert>}
       <Card>
+        {/* [C] Cari & filter */}
         <div className="mb-4 grid gap-3 sm:grid-cols-2">
           <label>
             <span className="label">Cari</span>
@@ -46,6 +59,7 @@ export default function PredictionHistory() {
             </select>
           </label>
         </div>
+        {/* [D] Tabel riwayat */}
         {history.error && <ErrorState message={history.error} retry={history.reload} />}
         {!history.data && history.loading && <Loading><TableSkeleton /></Loading>}
         {history.data && (

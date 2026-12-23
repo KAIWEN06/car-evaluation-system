@@ -1,3 +1,4 @@
+/** Grafik batang distribusi kelas (unacc/acc/good/vgood). Dipakai di Dashboard [D]. Data dari dataset_service.distribution. */
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CLASSES, CLASS_COLORS } from '../lib/constants'
 

@@ -1,3 +1,16 @@
+/**
+ * Halaman Pelatihan Model (/training). Tidak ada perhitungan ML di sini:
+ * hanya form parameter -> POST /model/train -> training sebenarnya di
+ * backend/services/ml_service.py (train, build_pipeline, fit_pipeline).
+ *
+ * PETA BLOK:
+ *  [A] DEFAULTS, NUMBERS ... nilai awal & daftar input angka
+ *  [B] parseHiddenLayers ... validasi "16" / "32,16" -> [32, 16]
+ *  [C] train() ............. kirim parameter ke backend
+ *  [D] Form Parameter MLP .. input hyperparameter
+ *  [E] Panel status ........ status, waktu, iterasi, konvergen
+ *  [F] Kurva loss .......... grafik loss per iterasi
+ */
 import { Loader2, Play, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -6,6 +19,7 @@ import { Alert, Card, ErrorState, Loading, PageHeader, Stat, StatSkeletons } fro
 import { api, errorMessage, useApi } from '../lib/api'
 import { dateTime, seconds } from '../lib/constants'
 
+// [A] Nilai awal & input angka
 const DEFAULTS = { hidden_layers: '16', activation: 'relu', solver: 'adam', learning_rate: 0.001, max_iter: 1000, alpha: 0.0001, test_size: 0.2, random_state: 42 }
 
 const NUMBERS = [
@@ -16,6 +30,13 @@ const NUMBERS = [
   ['random_state', 'Random state', { min: 0, step: 1 }],
 ]
 
+// [B] Validasi hidden layer: 1-3 bilangan bulat 1-256. Return array angka, atau null bila tidak valid.
+function parseHiddenLayers(text) {
+  const layers = text.split(',').map((v) => Number(v.trim()))
+  const invalid = layers.length > 3 || layers.some((n) => !Number.isInteger(n) || n < 1 || n > 256)
+  return invalid ? null : layers
+}
+
 export default function Training() {
   const [form, setForm] = useState(DEFAULTS)
   const [busy, setBusy] = useState(false)
@@ -24,10 +45,11 @@ export default function Training() {
   const evaluation = useApi('/model/evaluation')
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
+  // [C] Kirim parameter ke backend untuk dilatih
   async function train(event) {
     event.preventDefault()
-    const layers = form.hidden_layers.split(',').map((v) => Number(v.trim()))
-    if (layers.length > 3 || layers.some((n) => !Number.isInteger(n) || n < 1 || n > 256)) {
+    const layers = parseHiddenLayers(form.hidden_layers)
+    if (!layers) {
       setMessage({ type: 'error', text: 'Hidden layer: 1–3 angka (1–256), pisahkan dengan koma.' })
       return
     }
@@ -54,6 +76,7 @@ export default function Training() {
       <PageHeader title="Pelatihan Model" description="Atur parameter lalu latih Multilayer Perceptron melalui API Python." />
       {message && <Alert type={message.type}>{message.text} {message.type === 'success' && <Link to="/evaluation" className="font-semibold underline">Lihat evaluasi performa</Link>}</Alert>}
       <div className="grid gap-4 lg:grid-cols-3">
+        {/* [D] Form parameter MLP */}
         <Card title="Parameter MLP" className="lg:col-span-2">
           <form onSubmit={train}>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -92,6 +115,7 @@ export default function Training() {
             </div>
           </form>
         </Card>
+        {/* [E] Panel status pelatihan */}
         <div className="space-y-4">
           {status.error && <ErrorState message={status.error} retry={status.reload} />}
           {!m && status.loading && <Loading><StatSkeletons count={3} className="space-y-4" /></Loading>}
@@ -104,6 +128,7 @@ export default function Training() {
           )}
         </div>
       </div>
+      {/* [F] Kurva loss */}
       {loss?.length > 0 && (
         <Card title="Kurva loss pelatihan (model tersimpan)" className="mt-4">
           <ResponsiveContainer width="100%" height={260}>

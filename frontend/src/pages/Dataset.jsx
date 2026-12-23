@@ -1,9 +1,23 @@
+/**
+ * Halaman Dataset (/dataset). Data & filter diproses di backend:
+ * GET /dataset (dataset_service.info), GET /dataset/preview (dataset_service.filtered),
+ * POST /dataset/upload (dataset_service.save_upload).
+ *
+ * PETA BLOK:
+ *  [A] FILTERS ............. daftar filter (6 fitur + kelas)
+ *  [B] upload() ............ unggah ARFF/CSV
+ *  [C] Header & tombol ..... unggah, unduh CSV
+ *  [D] Cari & filter ....... input pencarian + dropdown
+ *  [E] Tabel data .......... preview 15 baris/halaman + paginasi
+ *  [F] Informasi atribut ... peran, nilai kategori, missing value
+ */
 import { Download, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Alert, Badge, Card, ErrorState, Loading, PageHeader, Pagination, TableSkeleton } from '../components/ui'
 import { api, download, errorMessage, useApi } from '../lib/api'
 import { CLASSES, FEATURES } from '../lib/constants'
 
+// [A] Filter
 const FILTERS = [...FEATURES, { key: 'class', label: 'Kelas', values: CLASSES }]
 
 export default function Dataset() {
@@ -19,6 +33,7 @@ export default function Dataset() {
     ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)),
   })
 
+  // [B] Unggah dataset baru
   async function upload(event) {
     const file = event.target.files[0]
     event.target.value = ''
@@ -42,6 +57,7 @@ export default function Dataset() {
 
   return (
     <>
+      {/* [C] Header & tombol */}
       <PageHeader title="Dataset" description={info.data ? `Dataset aktif: ${info.data.name}, ${info.data.instances} instance` : 'Car Evaluation Dataset'}>
         <input ref={fileInput} type="file" accept=".arff,.csv" className="hidden" onChange={upload} />
         <button className="btn" disabled={uploading} onClick={() => fileInput.current.click()}>
@@ -54,6 +70,7 @@ export default function Dataset() {
       {message && <Alert type={message.type}>{message.text}</Alert>}
 
       <Card title="Data">
+        {/* [D] Cari & filter */}
         <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
           <label className="col-span-2 md:col-span-1">
             <span className="label">Cari</span>
@@ -69,6 +86,7 @@ export default function Dataset() {
             </label>
           ))}
         </div>
+        {/* [E] Tabel data */}
         {preview.error && <ErrorState message={preview.error} retry={preview.reload} />}
         {!preview.data && preview.loading && <Loading><TableSkeleton rows={15} /></Loading>}
         {preview.data && (
@@ -92,6 +110,7 @@ export default function Dataset() {
         )}
       </Card>
 
+      {/* [F] Informasi atribut */}
       {!info.data && info.loading && (
         <Card title="Informasi atribut" className="mt-4"><Loading><TableSkeleton rows={7} /></Loading></Card>
       )}

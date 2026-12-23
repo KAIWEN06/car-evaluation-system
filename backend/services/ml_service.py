@@ -1,4 +1,16 @@
-"""Seluruh proses Machine Learning: preprocessing, training MLP, evaluasi, prediksi."""
+"""Seluruh proses Machine Learning: preprocessing, training MLP, evaluasi, prediksi.
+
+PETA FILE (cari dengan Ctrl+F pada penanda "# [n]"):
+  [1] Konfigurasi & helper ........ fingerprint
+  [2] Preprocessing ............... split (train/test), build_encoder (One-Hot), preprocess
+  [3] Pembangunan model MLP ....... build_pipeline, fit_pipeline
+  [4] Perhitungan metrik evaluasi . compute_metrics (accuracy, precision, recall, F1,
+                                    Cohen's Kappa, confusion matrix, classification report)
+  [5] Narasi analisis ............. analyse
+  [6] Alur training lengkap ....... train, save_model
+  [7] Status & akses model ........ latest, status, evaluation
+  [8] Prediksi .................... predict
+"""
 import io
 import threading
 import time
@@ -24,6 +36,7 @@ from models.tables import ModelRecord
 from services import dataset_service
 from utils.parsing import DOMAINS, FEATURES, TARGET
 
+# ======================= [1] KONFIGURASI & HELPER =======================
 LABELS = DOMAINS[TARGET]
 train_lock = threading.Lock()
 _cache: dict[tuple, Pipeline] = {}
@@ -37,6 +50,7 @@ def fingerprint(df: pd.DataFrame) -> str:
     return sha256(df.to_csv(index=False).encode()).hexdigest()
 
 
+# ========================= [2] PREPROCESSING ============================
 def split(df: pd.DataFrame, test_size: float, random_state: int):
     """Stratified split. Baris dengan missing value dibuang sebelum dibagi."""
     clean = df.dropna()
@@ -69,6 +83,7 @@ def preprocess(df: pd.DataFrame, test_size: float, random_state: int) -> dict:
     }
 
 
+# ======================== [5] NARASI ANALISIS ===========================
 def analyse(m: dict) -> list[str]:
     """Narasi yang seluruhnya diturunkan dari angka hasil pengujian."""
     rows = m["classification_report"]
@@ -96,62 +111,93 @@ def analyse(m: dict) -> list[str]:
     return notes
 
 
-def train(db: Session, params: dict) -> dict:
-    df, dataset_name, _ = dataset_service.load_active(db)
-    X_train, X_test, y_train, y_test = split(df, params["test_size"], params["random_state"])
-    pipeline = Pipeline([
+# ==================== [3] PEMBANGUNAN MODEL MLP =========================
+def build_pipeline(params: dict) -> Pipeline:
+    """Pipeline = One-Hot Encoder -> MLPClassifier (hyperparameter dari form Training)."""
+    return Pipeline([
         ("encoder", build_encoder()),
         ("mlp", MLPClassifier(
             hidden_layer_sizes=tuple(params["hidden_layers"]), activation=params["activation"],
             solver=params["solver"], learning_rate_init=params["learning_rate"],
             max_iter=params["max_iter"], alpha=params["alpha"], random_state=params["random_state"])),
     ])
+
+
+def fit_pipeline(pipeline: Pipeline, X_train, y_train) -> tuple[bool, float]:
+    """Latih model. Return (konvergen?, waktu training dalam detik)."""
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", ConvergenceWarning)
         start = time.perf_counter()
         pipeline.fit(X_train, y_train)
-        training_time = time.perf_counter() - start
+        elapsed = time.perf_counter() - start
+    converged = not any(issubclass(w.category, ConvergenceWarning) for w in caught)
+    return converged, elapsed
 
-    start = time.perf_counter()
-    y_pred = pipeline.predict(X_test)
-    prediction_time = time.perf_counter() - start
 
+# ================== [4] PERHITUNGAN METRIK EVALUASI =====================
+def compute_metrics(y_true, y_pred) -> dict:
+    """Semua rumus evaluasi ada di sini (memakai scikit-learn, rata-rata macro).
+
+    accuracy  = benar / total          precision = TP / (TP + FP)
+    recall    = TP / (TP + FN)         F1        = 2PR / (P + R)
+    Cohen's Kappa = (po - pe) / (1 - pe)
+    """
     common = {"labels": LABELS, "average": "macro", "zero_division": 0}
-    report = classification_report(y_test, y_pred, labels=LABELS, output_dict=True, zero_division=0)
-    mlp = pipeline.named_steps["mlp"]
-    info = {
-        "dataset_name": dataset_name, "dataset_fingerprint": fingerprint(df), "params": params,
-        "training_time": training_time, "prediction_time": prediction_time,
-        "n_iter": int(mlp.n_iter_),
-        "converged": not any(issubclass(w.category, ConvergenceWarning) for w in caught),
-        "train_count": len(X_train), "test_count": len(X_test),
-        "encoded_features": len(pipeline.named_steps["encoder"].get_feature_names_out()),
-        "accuracy": float(accuracy_score(y_test, y_pred)),
-        "precision_macro": float(precision_score(y_test, y_pred, **common)),
-        "recall_macro": float(recall_score(y_test, y_pred, **common)),
-        "f1_macro": float(f1_score(y_test, y_pred, **common)),
-        "cohen_kappa": float(cohen_kappa_score(y_test, y_pred, labels=LABELS)),
+    report = classification_report(y_true, y_pred, labels=LABELS, output_dict=True, zero_division=0)
+    return {
+        "accuracy": float(accuracy_score(y_true, y_pred)),
+        "precision_macro": float(precision_score(y_true, y_pred, **common)),
+        "recall_macro": float(recall_score(y_true, y_pred, **common)),
+        "f1_macro": float(f1_score(y_true, y_pred, **common)),
+        "cohen_kappa": float(cohen_kappa_score(y_true, y_pred, labels=LABELS)),
         "labels": LABELS,
-        "confusion_matrix": confusion_matrix(y_test, y_pred, labels=LABELS).tolist(),
+        "confusion_matrix": confusion_matrix(y_true, y_pred, labels=LABELS).tolist(),
         "classification_report": [
             {"label": c, "precision": report[c]["precision"], "recall": report[c]["recall"],
              "f1": report[c]["f1-score"], "support": int(report[c]["support"])}
             for c in LABELS
         ],
-        "loss_curve": [float(v) for v in getattr(mlp, "loss_curve_", [])],  # kosong untuk lbfgs
     }
-    info["analysis"] = analyse(info)
 
+
+# ==================== [6] ALUR TRAINING LENGKAP =========================
+def save_model(db: Session, pipeline: Pipeline, info: dict) -> None:
+    """Simpan model (joblib) ke database. Hanya model terbaru yang disimpan."""
     buffer = io.BytesIO()
     joblib.dump(pipeline, buffer)
-    # Hanya model terbaru yang disimpan.
     db.execute(delete(ModelRecord))
     db.add(ModelRecord(blob=buffer.getvalue(), sklearn_version=sklearn.__version__, info=info))
     db.commit()
     _cache.clear()
+
+
+def train(db: Session, params: dict) -> dict:
+    """Urutan: load data -> split -> build -> fit -> prediksi test -> metrik -> analisis -> simpan."""
+    df, dataset_name, _ = dataset_service.load_active(db)
+    X_train, X_test, y_train, y_test = split(df, params["test_size"], params["random_state"])
+    pipeline = build_pipeline(params)
+    converged, training_time = fit_pipeline(pipeline, X_train, y_train)
+
+    start = time.perf_counter()
+    y_pred = pipeline.predict(X_test)
+    prediction_time = time.perf_counter() - start
+
+    mlp = pipeline.named_steps["mlp"]
+    info = {
+        "dataset_name": dataset_name, "dataset_fingerprint": fingerprint(df), "params": params,
+        "training_time": training_time, "prediction_time": prediction_time,
+        "n_iter": int(mlp.n_iter_), "converged": converged,
+        "train_count": len(X_train), "test_count": len(X_test),
+        "encoded_features": len(pipeline.named_steps["encoder"].get_feature_names_out()),
+        **compute_metrics(y_test, y_pred),
+        "loss_curve": [float(v) for v in getattr(mlp, "loss_curve_", [])],  # kosong untuk lbfgs
+    }
+    info["analysis"] = analyse(info)
+    save_model(db, pipeline, info)
     return status(db)
 
 
+# ================== [7] STATUS & AKSES MODEL ============================
 def latest(db: Session) -> ModelRecord | None:
     record = db.scalars(select(ModelRecord).order_by(ModelRecord.id.desc()).limit(1)).first()
     # Model dari versi scikit-learn lain tidak aman dimuat: anggap belum dilatih.
@@ -180,6 +226,7 @@ def evaluation(db: Session) -> dict:
     return status(db)
 
 
+# ============================ [8] PREDIKSI ==============================
 def predict(db: Session, features: dict[str, str]) -> tuple[str, dict[str, float], int]:
     record = latest(db)
     if not record:

@@ -1,8 +1,24 @@
+/**
+ * Halaman Evaluasi Performa (/evaluation). Semua angka dihitung di backend
+ * (backend/services/ml_service.py -> compute_metrics); halaman ini hanya menampilkan.
+ *
+ * PETA BLOK:
+ *  [A] cellStyle ........... pewarnaan sel confusion matrix
+ *  [B] Kartu metrik ........ accuracy, precision, recall, F1, Kappa, waktu
+ *  [C] Confusion matrix .... tabel aktual vs prediksi
+ *  [D] Performa per kelas .. grafik batang precision/recall/F1
+ *  [E] Laporan klasifikasi . tabel per kelas + rata-rata macro
+ *  [F] Analisis ............ narasi dari ml_service.analyse
+ */
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Alert, Card, ErrorState, Loading, PageHeader, Stat, CardSkeletons, StatSkeletons } from '../components/ui'
 import { useApi } from '../lib/api'
 import { percent, seconds } from '../lib/constants'
+
+// [A] Dua rentang warna agar kontras teks tetap terbaca. ratio = nilai sel / nilai sel terbesar.
+const cellStyle = (ratio) =>
+  ratio > 0.5 ? { background: '#0f1f3d', color: '#fff' } : { background: `rgba(37,99,235,${0.05 + ratio * 0.7})`, color: '#0f172a' }
 
 export default function Evaluation() {
   const { data: e, error, status, loading, reload } = useApi('/model/evaluation')
@@ -15,6 +31,7 @@ export default function Evaluation() {
     <>
       {header}
       {e.dataset_changed && <Alert>Dataset aktif berubah sejak pelatihan. Hasil di bawah milik dataset {e.dataset_name}.</Alert>}
+      {/* [B] Kartu metrik */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Accuracy" value={percent(e.accuracy)} />
         <Stat label="Precision (macro)" value={percent(e.precision_macro)} />
@@ -26,6 +43,7 @@ export default function Evaluation() {
         <Stat label="Data training / testing" value={`${e.train_count} / ${e.test_count}`} note={`Hidden ${e.params.hidden_layers.join(', ')}, ${e.params.activation}, ${e.params.solver}`} />
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        {/* [C] Confusion matrix */}
         <Card title="Confusion matrix">
           <div className="overflow-x-auto">
             <table className="w-full text-center text-sm tabular-nums">
@@ -36,8 +54,7 @@ export default function Evaluation() {
                   <tr key={e.labels[i]}>
                     <th scope="row" className="p-2 text-left">{e.labels[i]}</th>
                     {row.map((v, j) => (
-                      // Dua rentang warna agar kontras teks tetap terbaca.
-                      <td key={j} className="border-2 border-white p-3 font-semibold" style={v / max > 0.5 ? { background: '#0f1f3d', color: '#fff' } : { background: `rgba(37,99,235,${0.05 + (v / max) * 0.7})`, color: '#0f172a' }}>{v}</td>
+                                      <td key={j} className="border-2 border-white p-3 font-semibold" style={cellStyle(v / max)}>{v}</td>
                     ))}
                   </tr>
                 ))}
@@ -45,6 +62,7 @@ export default function Evaluation() {
             </table>
           </div>
         </Card>
+        {/* [D] Performa per kelas */}
         <Card title="Performa per kelas">
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={e.classification_report} margin={{ left: -10 }}>
@@ -60,6 +78,7 @@ export default function Evaluation() {
           </ResponsiveContainer>
         </Card>
       </div>
+      {/* [E] Laporan klasifikasi */}
       <Card title="Laporan klasifikasi" className="mt-4">
         <div className="overflow-x-auto">
           <table className="table">
@@ -73,6 +92,7 @@ export default function Evaluation() {
           </table>
         </div>
       </Card>
+      {/* [F] Analisis */}
       <Card title="Analisis hasil pengujian" className="mt-4">
         <ul className="list-disc space-y-2 pl-5 text-sm">{e.analysis.map((line) => <li key={line}>{line}</li>)}</ul>
       </Card>
